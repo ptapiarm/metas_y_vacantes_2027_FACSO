@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visualizador de Metas 2027 — Ciencias Sociales | UAH</title>
+<style>
+  :root{
+    --bg:#ecebe5;
+    --ink:#000000;
+    --accent:#ff6f43;
+    --white:#ffffff;
+    --ink-60:rgba(0,0,0,.6);
+    --ink-40:rgba(0,0,0,.4);
+    --ink-15:rgba(0,0,0,.12);
+    --accent-10:rgba(255,111,67,.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink);padding:22px clamp(16px,4vw,48px) 18px;}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px;}
+  h1{margin:0;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.01em;line-height:1.1;}
+  .sub{margin-top:6px;font-size:13.5px;color:var(--ink-60);max-width:760px;line-height:1.5;}
+  .topbar-meta{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;}
+  .topbar-meta .stat{font-size:12px;color:var(--ink-60);}
+  .topbar-meta .stat b{color:var(--ink);font-size:15px;display:block;font-weight:800;}
+  main{padding:26px clamp(16px,4vw,48px) 64px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px;}
+  .card{background:var(--white);border:1px solid var(--ink-15);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  .card-head{padding:16px 18px 14px;border-bottom:1px solid var(--ink-15);}
+  .card-head .tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent);}
+  .card-head h2{margin:3px 0 4px;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15;}
+  .card-head .codes{font-size:11px;color:var(--ink-40);font-variant-numeric:tabular-nums;}
+  .section{padding:14px 18px;border-bottom:1px solid var(--ink-15);}
+  .section:last-child{border-bottom:none;}
+  .section-title{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink-40);margin:0 0 10px;}
+  .rm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .rm-item{background:var(--bg);border-radius:8px;padding:8px 9px;}
+  .rm-item .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .rm-item .l{font-size:9.5px;color:var(--ink-60);line-height:1.25;margin-top:2px;}
+  .rm-item .v.pos{color:#1a7d3d;}
+  .rm-item .v.neg{color:#c23b22;}
+  .hist-row{display:flex;align-items:flex-end;gap:6px;height:64px;margin-bottom:6px;}
+  .hist-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;}
+  .hist-bar{width:100%;max-width:34px;background:var(--ink-15);border-radius:4px 4px 0 0;}
+  .hist-bar.current{background:var(--accent);}
+  .hist-val{font-size:9.5px;font-weight:700;margin-bottom:2px;font-variant-numeric:tabular-nums;}
+  .hist-year{font-size:9px;color:var(--ink-40);margin-top:4px;}
+  .cumpl-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px dashed var(--ink-15);}
+  .cumpl-label{font-size:11px;color:var(--ink-60);}
+  .cumpl-badge{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:20px;font-variant-numeric:tabular-nums;}
+  .cumpl-badge.ok{background:rgba(26,125,61,.12);color:#1a7d3d;}
+  .cumpl-badge.warn{background:rgba(194,59,34,.12);color:#c23b22;}
+  .opt-select{width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid var(--ink);font-size:13px;font-weight:700;background:var(--white);color:var(--ink);font-family:inherit;cursor:pointer;margin-bottom:10px;}
+  .opt-list{display:flex;flex-direction:column;gap:4px;max-height:0;overflow:hidden;transition:max-height .25s ease;}
+  .opt-list.open{max-height:400px;}
+  .opt-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:5px 8px;border-radius:6px;color:var(--ink-60);}
+  .opt-row.selected{background:var(--accent-10);color:var(--ink);font-weight:700;}
+  .opt-row .val{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .opt-toggle{font-size:10.5px;color:var(--accent);font-weight:700;cursor:pointer;user-select:none;text-align:right;margin-top:2px;}
+  .meta-hero{background:var(--ink);color:var(--white);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .meta-hero .l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;}
+  .meta-hero .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);}
+  .meta-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .meta-sub .item{background:var(--bg);border-radius:8px;padding:8px 9px;}
+  .meta-sub .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .meta-sub .l{font-size:9px;color:var(--ink-60);margin-top:1px;}
+  .cupos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cupos-col{background:var(--bg);border-radius:8px;padding:10px 11px;}
+  .cupos-col .yr{font-size:10px;font-weight:700;color:var(--ink-40);text-transform:uppercase;letter-spacing:.06em;}
+  .cupos-col.next{border:1.5px solid var(--accent);background:var(--accent-10);}
+  .cupos-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;}
+  .cupos-row .l{font-size:11px;color:var(--ink-60);}
+  .cupos-row .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .cupos-bar{height:6px;border-radius:3px;background:var(--ink-15);margin-top:8px;overflow:hidden;display:flex;}
+  .cupos-bar .fill{background:var(--ink);height:100%;}
+  .cupos-bar .fillsc{background:var(--accent);height:100%;}
+  footer{padding:20px clamp(16px,4vw,48px) 40px;color:var(--ink-40);font-size:11.5px;line-height:1.6;}
+  footer b{color:var(--ink-60);}
+  @media (max-width:480px){.rm-grid{grid-template-columns:repeat(2,1fr);}.meta-sub{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="eyebrow">UAH · Facultad de Ciencias Sociales</div>
+  <h1>Visualizador de Metas 2027</h1>
+  <div class="sub">Matrícula histórica, contexto de sistema RM y proyección de metas 2027 por carrera. Cambia la opción elegida en cada tarjeta para recalcular la meta de admisión acumulada, centralizada y directa.</div>
+  <div class="topbar-meta" id="topbarStats"></div>
+</div>
+<main><div class="grid" id="cardsGrid"></div></main>
+<footer>Fórmula de recálculo — Admisión acumulada = MÚLTIPLO.SUPERIOR( Meta 30 abril / (1 − %pérdida acum. 2026) ; 1 ). Centralizada = admisión acumulada × % matrícula centralizada sobre seleccionados 2026. Directa = admisión acumulada − centralizada. Cupos 2026/2027 y sobrecupos son asignaciones fijas del plan y no varían con la opción elegida.</footer>
+<script>
+const DATA = [
+{"carrera":"Administración Pública","facultad":"Ciencias Sociales","siga":37,"demre":45037,"hist":[53,69,78,76,98],"histYears":[2022,2023,2024,2025,2026],"AB":76,"AN":76,"S":0.02,"BD":0.8,"AH":6,"PC26":0.800000,"MAJ":122,"MAK":98,"MAL":24,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":84},"2":{"label":"Prom 2 años (2025–2026)","val":87},"3":{"label":"Últ. año (2026)","val":98},"4":{"label":"+5% últ. año","val":103},"5":{"label":"Meta 2026 (1er sem)","val":76},"6":{"label":"60% lista de espera","val":119},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":80,"AO":12,"AP":20,"AQ":165,"AR":0.2091,"AX":75,"AY":25,"AZ":85,"BA":35},
+{"carrera":"Antropología","facultad":"Ciencias Sociales","siga":31,"demre":45031,"hist":[47,54,57,48,31],"histYears":[2022,2023,2024,2025,2026],"AB":50,"AN":50,"S":0.0606,"BD":0.675,"AH":2,"PC26":0.818182,"MAJ":43,"MAK":35,"MAL":8,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":45},"2":{"label":"Prom 2 años (2025–2026)","val":40},"3":{"label":"Últ. año (2026)","val":31},"4":{"label":"+5% últ. año","val":33},"5":{"label":"Meta 2026 (1er sem)","val":50},"6":{"label":"60% lista de espera","val":31},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":56,"AO":4,"AP":-29,"AQ":1,"AR":0.0045,"AX":55,"AY":15,"AZ":30,"BA":15},
+{"carrera":"Arqueología","facultad":"Ciencias Sociales","siga":36,"demre":45036,"hist":[33,39,82,79,107],"histYears":[2022,2023,2024,2025,2026],"AB":103,"AN":105,"S":0.0531,"BD":0.8,"AH":3,"PC26":0.814159,"MAJ":113,"MAK":92,"MAL":21,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":89},"2":{"label":"Prom 2 años (2025–2026)","val":93},"3":{"label":"Últ. año (2026)","val":107},"4":{"label":"+5% últ. año","val":112},"5":{"label":"Meta 2026 (1er sem)","val":103},"6":{"label":"60% lista de espera","val":109},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":98,"AO":2,"AP":16,"AQ":-7,"AR":-0.0347,"AX":90,"AY":25,"AZ":90,"BA":25},
+{"carrera":"Ciencia Política y Rel. Internacionales","facultad":"Ciencias Sociales","siga":24,"demre":45024,"hist":[65,61,81,91,122],"histYears":[2022,2023,2024,2025,2026],"AB":116,"AN":120,"S":0.024,"BD":0.7857142857142857,"AH":3,"PC26":0.792000,"MAJ":125,"MAK":99,"MAL":26,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":98},"2":{"label":"Prom 2 años (2025–2026)","val":106},"3":{"label":"Últ. año (2026)","val":122},"4":{"label":"+5% últ. año","val":128},"5":{"label":"Meta 2026 (1er sem)","val":116},"6":{"label":"60% lista de espera","val":175},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":54,"AO":7,"AP":63,"AQ":64,"AR":0.2051,"AX":100,"AY":25,"AZ":100,"BA":25},
+{"carrera":"Geografía","facultad":"Ciencias Sociales","siga":33,"demre":45033,"hist":[22,25,19,11,18],"histYears":[2022,2023,2024,2025,2026],"AB":15,"AN":15,"S":0.0526,"BD":0.8666666666666667,"AH":3,"PC26":0.684211,"MAJ":19,"MAK":13,"MAL":6,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":16},"2":{"label":"Prom 2 años (2025–2026)","val":14},"3":{"label":"Últ. año (2026)","val":18},"4":{"label":"+5% últ. año","val":19},"5":{"label":"Meta 2026 (1er sem)","val":15},"6":{"label":"60% lista de espera","val":18},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":54,"AO":2,"AP":-41,"AQ":15,"AR":0.1613,"AX":20,"AY":10,"AZ":15,"BA":10},
+{"carrera":"Periodismo","facultad":"Ciencias Sociales","siga":6,"demre":45006,"hist":[60,85,70,60,68],"histYears":[2022,2023,2024,2025,2026],"AB":65,"AN":66,"S":0.0286,"BD":0.7349397590361446,"AH":3,"PC26":0.871429,"MAJ":70,"MAK":61,"MAL":9,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":66},"2":{"label":"Prom 2 años (2025–2026)","val":64},"3":{"label":"Últ. año (2026)","val":68},"4":{"label":"+5% últ. año","val":71},"5":{"label":"Meta 2026 (1er sem)","val":65},"6":{"label":"60% lista de espera","val":68},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":76,"AO":12,"AP":-2,"AQ":67,"AR":0.0789,"AX":60,"AY":25,"AZ":60,"BA":25},
+{"carrera":"Sociología","facultad":"Ciencias Sociales","siga":2,"demre":45002,"hist":[61,65,43,29,36],"histYears":[2022,2023,2024,2025,2026],"AB":45,"AN":48,"S":0.0526,"BD":0.8918918918918919,"AH":3,"PC26":0.868421,"MAJ":38,"MAK":33,"MAL":5,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":36},"2":{"label":"Prom 2 años (2025–2026)","val":32},"3":{"label":"Últ. año (2026)","val":36},"4":{"label":"+5% últ. año","val":38},"5":{"label":"Meta 2026 (1er sem)","val":45},"6":{"label":"60% lista de espera","val":36},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":39,"AO":7,"AP":-6,"AQ":2,"AR":0.0075,"AX":40,"AY":20,"AZ":35,"BA":15},
+{"carrera":"Trabajo Social","facultad":"Ciencias Sociales","siga":4,"demre":45004,"hist":[83,82,80,90,95],"histYears":[2022,2023,2024,2025,2026],"AB":90,"AN":96,"S":0.0404,"BD":0.819047619047619,"AH":6,"PC26":0.868687,"MAJ":129,"MAK":112,"MAL":17,"opciones":{"1":{"label":"Prom 3 años (2024–2026)","val":88},"2":{"label":"Prom 2 años (2025–2026)","val":92},"3":{"label":"Últ. año (2026)","val":95},"4":{"label":"+5% últ. año","val":100},"5":{"label":"Meta 2026 (1er sem)","val":90},"6":{"label":"60% lista de espera","val":123},"7":{"label":"Mat. últ. año × No cumpl. req. 2027","val":"-"},"8":{"label":"Tend. crec. 2025–2026 UAH × No cumpl. req.","val":"-"},"9":{"label":"Tend. crec. 2025–2026 UAH","val":"-"}},"AG":47,"AO":11,"AP":59,"AQ":7,"AR":0.0139,"AX":85,"AY":20,"AZ":105,"BA":30}
+];
+
+function pct(x,d=1){ if(x===null||x===undefined||x==='-') return '—'; return (x*100).toFixed(d)+'%'; }
+function num(x){ if(x===null||x===undefined||x==='-') return '—'; return Math.round(x).toLocaleString('es-CL'); }
+function signedNum(x){ if(x===null||x===undefined) return '—'; return (x>0?'+':'')+Math.round(x).toLocaleString('es-CL'); }
+function calcMetas(row){
+  const opt = row.opciones[String(row.AH)];
+  if(!opt || opt.val==='-' || opt.val===null) return null;
+  return {AI:opt.val, AJ:row.MAJ, AK:row.MAK, AL:row.MAL};
+}
+function buildTopbar(){
+  const el = document.getElementById('topbarStats');
+  const totalAI = DATA.reduce((s,r)=>{const m=calcMetas(r);return s+(m?m.AI:0);},0);
+  const totalCupos27 = DATA.reduce((s,r)=>s+(r.AZ||0),0);
+  const totalHist2026 = DATA.reduce((s,r)=>s+r.hist[4],0);
+  el.innerHTML = `<div class="stat"><b>${DATA.length}</b>Carreras</div><div class="stat"><b>${num(totalHist2026)}</b>Matrícula 30 abr 2026 (total)</div><div class="stat"><b>${num(totalAI)}</b>Meta 30 abr 2027 (suma)</div><div class="stat"><b>${num(totalCupos27)}</b>Cupos 2027 (total)</div>`;
+}
+function renderCard(row, idx){
+  const cardId = 'card_'+idx;
+  const maxHist = Math.max(...row.hist);
+  const histBars = row.hist.map((v,i)=>{
+    const h = maxHist>0 ? Math.max(6,(v/maxHist)*100) : 6;
+    const isCurrent = i===row.hist.length-1;
+    return `<div class="hist-bar-wrap"><div class="hist-val">${num(v)}</div><div class="hist-bar ${isCurrent?'current':''}" style="height:${h}%"></div><div class="hist-year">${row.histYears[i]}</div></div>`;
+  }).join('');
+  const cumplPct = row.AB ? (row.hist[4]/row.AB) : null;
+  const cumplClass = cumplPct!==null && cumplPct>=1 ? 'ok' : 'warn';
+  const rmItems = [
+    {v:num(row.AG), l:'Prom. matrícula sistema RM 2026 (excl. UAH)'},
+    {v:num(row.AO), l:'N° instituciones sistema RM'},
+    {v:signedNum(row.AP), l:'UAH vs prom. sistema RM (N)', cls: row.AP>=0?'pos':'neg'},
+    {v:signedNum(row.AQ), l:'Crecimiento N sistema RM', cls: row.AQ>=0?'pos':'neg'},
+    {v:pct(row.AR,1), l:'% crecimiento sistema RM', cls: row.AR>=0?'pos':'neg'},
+    {v:pct(row.BD,1), l:'% matrícula centralizada / seleccionados 2026'},
+  ];
+  const rmHtml = rmItems.map(it=>`<div class="rm-item"><div class="v ${it.cls||''}">${it.v}</div><div class="l">${it.l}</div></div>`).join('');
+  const chosenOpt = row.opciones[String(row.AH)];
+  return `<div class="card" data-card="${cardId}">
+    <div class="card-head"><div class="tag">${row.facultad}</div><h2>${row.carrera}</h2><div class="codes">SIGA ${row.siga} · DEMRE ${row.demre}</div></div>
+    <div class="section"><div class="section-title">Contexto · Sistema RM</div><div class="rm-grid">${rmHtml}</div></div>
+    <div class="section"><div class="section-title">Matrícula histórica (30 abril)</div><div class="hist-row">${histBars}</div>
+      <div class="cumpl-row"><span class="cumpl-label">Cumplimiento meta 2026 (1er sem.)</span><span class="cumpl-badge ${cumplClass}">${cumplPct!==null?pct(cumplPct,0):'—'}</span></div></div>
+    <div class="section"><div class="section-title">Opción elegida</div>
+      <div class="opt-row selected" style="cursor:default;"><span>Op ${row.AH} · ${chosenOpt.label}</span><span class="val">${num(chosenOpt.val)}</span></div></div>
+    <div class="section"><div class="section-title">Metas 2027</div>
+      <div class="meta-hero"><span class="l">Meta 30 abril</span><span class="v" data-out="${cardId}_AI">—</span></div>
+      <div class="meta-sub"><div class="item"><div class="v" data-out="${cardId}_AJ">—</div><div class="l">Admisión acum.</div></div>
+        <div class="item"><div class="v" data-out="${cardId}_AK">—</div><div class="l">Centralizada</div></div>
+        <div class="item"><div class="v" data-out="${cardId}_AL">—</div><div class="l">Directa</div></div></div></div>
+    <div class="section"><div class="section-title">Cupos y sobrecupos</div>
+      <div class="cupos-grid">
+        <div class="cupos-col"><div class="yr">2026</div>
+          <div class="cupos-row"><span class="l">Cupos</span><span class="v">${num(row.AX)}</span></div>
+          <div class="cupos-row"><span class="l">Sobrecupos</span><span class="v">${num(row.AY)}</span></div>
+          <div class="cupos-bar"><div class="fill" style="width:${row.AX/(row.AX+row.AY)*100}%"></div><div class="fillsc" style="width:${row.AY/(row.AX+row.AY)*100}%"></div></div></div>
+        <div class="cupos-col next"><div class="yr">2027</div>
+          <div class="cupos-row"><span class="l">Cupos</span><span class="v">${num(row.AZ)}</span></div>
+          <div class="cupos-row"><span class="l">Sobrecupos</span><span class="v">${num(row.BA)}</span></div>
+          <div class="cupos-bar"><div class="fill" style="width:${row.AZ/(row.AZ+row.BA)*100}%"></div><div class="fillsc" style="width:${row.BA/(row.AZ+row.BA)*100}%"></div></div></div>
+      </div></div>
+  </div>`;
+}
+function updateCardOutputs(row, idx){
+  const cardId = 'card_'+idx;
+  const m = calcMetas(row);
+  const map = {AI:m?m.AI:null, AJ:m?m.AJ:null, AK:m?m.AK:null, AL:m?m.AL:null};
+  Object.entries(map).forEach(([k,v])=>{
+    const el = document.querySelector(`[data-out="${cardId}_${k}"]`);
+    if(el) el.textContent = v===null ? '—' : num(v);
+  });
+}
+function init(){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = DATA.map((row,idx)=>renderCard(row,idx)).join('');
+  DATA.forEach((row,idx)=>{ updateCardOutputs(row, idx); });
+  buildTopbar();
+}
+init();
+</script>
+</body>
+</html>
